@@ -6,10 +6,8 @@
 
 import Box from "@mui/material/Box";
 
-import { CssColorRecord } from "@/model/colorBar";
 import { COLOR_BAR_ITEM_WIDTH } from "@/components/ColorBarLegend/constants";
 import { makeStyles } from "@/util/styles";
-import { getLabelForValue } from "@/util/label";
 
 const styles = makeStyles({
   container: {
@@ -34,56 +32,20 @@ const styles = makeStyles({
   }),
 });
 
+export interface ColorBarLegendEntry {
+  color: string;
+  label: string;
+}
+
 export interface ColorBarLegendDiscreteProps {
-  categories?: CssColorRecord[];
-  stepwise?: {
-    minMax: [number, number];
-  };
+  entries: ColorBarLegendEntry[];
   onOpenColorBarEditor: () => void;
 }
 
 export default function ColorBarLegendDiscrete({
-  categories,
-  stepwise,
+  entries,
   onOpenColorBarEditor,
 }: ColorBarLegendDiscreteProps) {
-  if (!categories || categories.length === 0) {
-    return null;
-  }
-  let entries = categories.map((category, index) => ({
-    color: category.color,
-    label: `${category.label || `Category ${index + 1}`} (${category.value})`,
-  }));
-  if (stepwise) {
-    if (categories.length < 2) {
-      return null;
-    }
-    const {
-      minMax: [min, max],
-    } = stepwise;
-    const first = categories[0].value;
-    const span = categories[categories.length - 1].value - first;
-    const valueAt = (value: number) => {
-      const t = (value - first) / span;
-      if (t === 0) return min;
-      if (t === 1) return max;
-      return min + t * (max - min);
-    };
-    // The final record supplies the upper boundary, not another color.
-    entries = categories.slice(0, -1).map((category, index) => {
-      const bounds = [
-        valueAt(category.value),
-        valueAt(categories[index + 1].value),
-      ]
-        .sort((a, b) => a - b)
-        .map((value) => getLabelForValue(value));
-      const interval = bounds.join(" – ");
-      return {
-        color: category.color,
-        label: category.label ? `${category.label} (${interval})` : interval,
-      };
-    });
-  }
   return (
     <Box sx={styles.container}>
       {entries.map((category, index) => (
