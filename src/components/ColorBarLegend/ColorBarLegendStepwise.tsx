@@ -10,24 +10,32 @@ import ColorBarLegendDiscrete from "./ColorBarLegendDiscrete";
 import ColorBarLegendScalable, {
   ColorBarLegendScalableProps,
 } from "./ColorBarLegendScalable";
+import Scaling from "./scaling";
 
 export default function ColorBarLegendStepwise(
   props: ColorBarLegendScalableProps,
 ) {
-  const { variableColorBar, variableColorBarMinMax, onOpenColorBarEditor } =
-    props;
+  const {
+    variableColorBar,
+    variableColorBarMinMax,
+    variableColorBarNorm,
+    onOpenColorBarEditor,
+  } = props;
   const categories: CssColorRecord[] = variableColorBar.colorRecords || [];
   if (categories.length < 2) {
     return null;
   }
   const [min, max] = variableColorBarMinMax;
+  const scaling = new Scaling(variableColorBarNorm === "log");
+  const [scaledMin, scaledMax] = scaling.scale(variableColorBarMinMax);
   const first = categories[0].value;
   const span = categories[categories.length - 1].value - first;
   const valueAt = (value: number) => {
     const t = (value - first) / span;
     if (t === 0) return min;
     if (t === 1) return max;
-    return min + t * (max - min);
+    // Interpolate in scaled space, then return to data values.
+    return scaling.scaleInv(scaledMin + t * (scaledMax - scaledMin));
   };
   // The final record supplies the upper boundary, not another color.
   const entries = categories.slice(0, -1).map((category, index) => {
