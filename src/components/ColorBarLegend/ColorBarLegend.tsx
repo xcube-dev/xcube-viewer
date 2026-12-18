@@ -17,6 +17,7 @@ import type { ColorBarNorm } from "@/model/variable";
 import { COLOR_BAR_ITEM_WIDTH } from "./constants";
 import { getBorderStyle } from "./style";
 import ColorBarLegendCategorical from "./ColorBarLegendCategorical";
+import ColorBarLegendStepwise from "./ColorBarLegendStepwise";
 import ColorBarLegendScalable from "./ColorBarLegendScalable";
 import ColorBarColorEditor from "./ColorBarColorEditor";
 
@@ -139,6 +140,10 @@ export default function ColorBarLegend(
       {variableColorBar.type === "categorical" ? (
         <ColorBarLegendCategorical
           categories={variableColorBar.colorRecords}
+          onOpenColorBarEditor={handleOpenColorBarSelect}
+        />
+      ) : variableColorBar.type === "stepwise" ? (
+        <ColorBarLegendStepwise
           onOpenColorBarEditor={handleOpenColorBarSelect}
           {...props}
         />

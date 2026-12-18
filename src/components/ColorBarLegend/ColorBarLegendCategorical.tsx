@@ -4,33 +4,8 @@
  * https://opensource.org/licenses/MIT.
  */
 
-import Box from "@mui/material/Box";
-
 import { CssColorRecord } from "@/model/colorBar";
-import { COLOR_BAR_ITEM_WIDTH } from "@/components/ColorBarLegend/constants";
-import { makeStyles } from "@/util/styles";
-
-const styles = makeStyles({
-  container: {
-    width: COLOR_BAR_ITEM_WIDTH,
-  },
-  itemContainer: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-start",
-  },
-  itemLabelBox: {
-    paddingLeft: 1,
-    fontSize: "small",
-  },
-  itemColorBox: (theme) => ({
-    width: "48px",
-    height: "16px",
-    borderStyle: "solid",
-    borderColor: theme.palette.mode === "dark" ? "lightgray" : "darkgray",
-    borderWidth: 1,
-  }),
-});
+import ColorBarLegendDiscrete from "./ColorBarLegendDiscrete";
 
 export interface ColorBarLegendCategoricalProps {
   categories?: CssColorRecord[];
@@ -44,23 +19,14 @@ export default function ColorBarLegendCategorical({
   if (!categories || categories.length === 0) {
     return null;
   }
+  const entries = categories.map((category, index) => ({
+    color: category.color,
+    label: `${category.label || `Category ${index + 1}`} (${category.value})`,
+  }));
   return (
-    <Box sx={styles.container}>
-      {categories.map((category, index) => (
-        <Box
-          key={index}
-          onClick={onOpenColorBarEditor}
-          sx={styles.itemContainer}
-        >
-          <Box
-            sx={styles.itemColorBox}
-            style={{ backgroundColor: category.color }}
-          />
-          <Box component="span" sx={styles.itemLabelBox}>
-            {`${category.label || `Category ${index + 1}`} (${category.value})`}
-          </Box>
-        </Box>
-      ))}
-    </Box>
+    <ColorBarLegendDiscrete
+      entries={entries}
+      onOpenColorBarEditor={onOpenColorBarEditor}
+    />
   );
 }

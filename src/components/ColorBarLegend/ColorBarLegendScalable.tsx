@@ -4,7 +4,7 @@
  * https://opensource.org/licenses/MIT.
  */
 
-import { MouseEvent, useState } from "react";
+import { MouseEvent, ReactNode, useState } from "react";
 import Popover from "@mui/material/Popover";
 
 import { ColorBar } from "@/model/colorBar";
@@ -14,6 +14,8 @@ import ColorBarLabels from "./ColorBarLabels";
 import ColorBarRangeEditor from "./ColorBarRangeEditor";
 
 export interface ColorBarLegendScalableProps {
+  children?: ReactNode;
+  onOpenColorBarEditor: () => void;
   variableColorBar: ColorBar;
   variableColorBarName: string;
   variableColorBarMinMax: [number, number];
@@ -25,17 +27,17 @@ export interface ColorBarLegendScalableProps {
     colorBarNorm: ColorBarNorm,
     opacity: number,
   ) => void;
-  onOpenColorBarEditor: () => void;
 }
 
 export default function ColorBarLegendScalable({
+  children,
+  onOpenColorBarEditor,
   variableColorBar,
   variableColorBarName,
   variableColorBarMinMax,
   variableColorBarNorm,
   variableOpacity,
   updateVariableColorBar,
-  onOpenColorBarEditor,
 }: ColorBarLegendScalableProps) {
   const [colorBarRangeEditorAnchorEl, setColorBarRangeEditorAnchorEl] =
     useState<HTMLDivElement | null>(null);
@@ -50,11 +52,13 @@ export default function ColorBarLegendScalable({
 
   return (
     <>
-      <ColorBarCanvas
-        colorBar={variableColorBar}
-        opacity={variableOpacity}
-        onClick={onOpenColorBarEditor}
-      />
+      {children ?? (
+        <ColorBarCanvas
+          colorBar={variableColorBar}
+          opacity={variableOpacity}
+          onClick={onOpenColorBarEditor}
+        />
+      )}
       <ColorBarLabels
         minValue={variableColorBarMinMax[0]}
         maxValue={variableColorBarMinMax[1]}
